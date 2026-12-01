@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "electron": "^44.9.0",
-    "electron-builder": "^26.15.3"
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "com.onairgarage.tickerfeedbuilder",
@@ -77,9 +77,9 @@
   "dependencies": {
     "@jsquash/avif": "^2.1.1",
     "@jsquash/webp": "^1.5.0",
-    "fast-xml-parser": "^5.11.2",
+    "fast-xml-parser": "^5.12.1",
     "iconv-lite": "^0.7.3",
     "jimp": "^1.6.1",
-    "nodemailer": "^10.1.2"
+    "nodemailer": "^10.6.1"
   }
 }
