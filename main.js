@@ -149,7 +149,8 @@ function createWindow({ show = true } = {}) {
     mainWindow.hide();
     if (!settings().closeHintShown) {
       store.update({ closeHintShown: true });
-      if (Notification.isSupported()) new Notification({ title: 'Ticker Feed Builder', body: msg(settings().language, 'closeHint') }).show();
+      // a dialog, as in the other OnAir Garage apps (COMMON-FEATURES 5.5): a system notice is often hidden by Windows
+      dialog.showMessageBox({ type: 'info', title: 'Ticker Feed Builder', message: msg(settings().language, 'closeHint'), detail: msg(settings().language, 'closeHintDetail'), buttons: ['OK'] }).catch(() => {});
     }
   });
   mainWindow.on('closed', () => { mainWindow = null; });
