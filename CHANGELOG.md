@@ -1,5 +1,12 @@
 # Changelog
 
+## 26.12.1 — 2026-12-21
+
+Maintenance release. Nothing changes in how the app works.
+
+- **The user manual is now attached to the release** in English, Italian and Spanish (three PDFs next to the installers, listed in `SHA256SUMS.txt`) and linked from the tool page on onairgarage.com. The text of the manual is the one already in the repository.
+- Security: the `tar` dependency of the build tools is overridden to `^8.1.1` (build tooling only; it is not part of the app).
+
 ## 26.10.12 — 2026-10-21
 
 - **Fix: macOS on Apple Silicon said the app was "damaged".** The Apple Silicon build had a signature that was no longer valid (macOS: "code has no resources but signature indicates they must be present"), and recent macOS versions refuse such an app instead of offering to open it. The app is now signed ad hoc during the build (no Apple account is needed) and the build checks the signature of the app inside each disk image. The first start still shows the usual "unidentified developer" notice: *System Settings → Privacy & Security → Open Anyway*. If you already downloaded an earlier version and it will not open, run once in Terminal: `xattr -cr "/Applications/Ticker Feed Builder.app" && codesign --force --deep -s - "/Applications/Ticker Feed Builder.app"`. Thanks to Rob, who reported it.
