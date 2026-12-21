@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.12.2 — 2026-12-22
+
+- Closing the window with the X now shows a message (once) saying that the app is still running in the system tray, how to open it again and how to quit it, as in the other OnAir Garage apps. Before it was a system notice that Windows often hides.
+
 ## 26.12.1 — 2026-12-21
 
 Maintenance release. Nothing changes in how the app works.
