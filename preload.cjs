@@ -47,7 +47,8 @@ contextBridge.exposeInMainWorld('api', {
     skip: () => ipcRenderer.invoke('update:skip'),
     install: () => ipcRenderer.invoke('update:install'),
     reveal: () => ipcRenderer.invoke('update:reveal'),
-    onProgress: on('update:progress')
+    onProgress: on('update:progress'),
+    onView: on('update:view')
   },
   onStatus: on('status:update'),
   onLog: on('log:entry'),

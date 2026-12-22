@@ -147,10 +147,13 @@ function createWindow({ show = true } = {}) {
     e.preventDefault();
     rememberWindow();
     mainWindow.hide();
-    if (!settings().closeHintShown) {
-      store.update({ closeHintShown: true });
-      // a dialog, as in the other OnAir Garage apps (COMMON-FEATURES 5.5): a system notice is often hidden by Windows
-      dialog.showMessageBox({ type: 'info', title: 'Ticker Feed Builder', message: msg(settings().language, 'closeHint'), detail: msg(settings().language, 'closeHintDetail'), buttons: ['OK'] }).catch(() => {});
+    if (!settings().closeHintHidden) {
+      // a dialog, as in the other OnAir Garage apps (COMMON-FEATURES 5.5): a system notice is often hidden by Windows.
+      // Shown at every close until the user ticks "Don't show this message again".
+      const lang = settings().language;
+      dialog.showMessageBox({ type: 'info', title: 'Ticker Feed Builder', message: msg(lang, 'closeHint'), detail: msg(lang, 'closeHintDetail'), buttons: ['OK'], checkboxLabel: msg(lang, 'closeHintDontShow'), checkboxChecked: false })
+        .then((r) => { if (r.checkboxChecked) store.update({ closeHintHidden: true }); })
+        .catch(() => {});
     }
   });
   mainWindow.on('closed', () => { mainWindow = null; });
@@ -454,12 +457,14 @@ ipcMain.handle('open-external', (_e, url) => {
   if (typeof url === 'string' && EXTERNAL_OK.test(url)) shell.openExternal(url);
 });
 
-// Telegram / email notice of a new version: the main process checks on its own, so it also works while the window is closed
+// The one periodic check for a new version (60 s after the start, then every 6 hours), made by the main process so that it also
+// works while the window is closed. Its answer goes to the window (banner, Settings → Updates) AND, once per version, to Telegram / email,
+// so the two can never disagree about when a release was seen.
 async function updateAlertTick() {
-  const s = settings();
-  if (!s.general.checkUpdates || !s.notifications.updateAlert) return;
-  const info = await checkForUpdate({ current: app.getVersion(), fetchFn: net.fetch });
-  if (info.ok && info.available) runtime.announceUpdate({ latest: info.latest, current: info.current, url: info.url });
+  if (!settings().general.checkUpdates) return;
+  const info = await doUpdateCheck();
+  send('update:view', updateView(info));
+  if (info.ok && info.available) runtime.announceUpdate({ latest: info.latest, current: info.current, url: info.url }); // it checks "updateAlert" itself
 }
 
 // ---- guided update (apps/COMMON-FEATURES.md, section 4) ------------------------------------------------------
@@ -469,13 +474,14 @@ const publicInfo = (info) => info && { ...info, installer: info.installer ? { na
 const updateView = (info) => ({ info: publicInfo(info), banner: bannerState(info, settings().updateState), lastCheck: settings().updateState.lastCheck, downloaded: downloadedFile && info?.available ? path.basename(downloadedFile) : null });
 const setUpdateState = (patch) => store.update({ updateState: { ...settings().updateState, ...patch } });
 
-ipcMain.handle('update:check', async () => {
+async function doUpdateCheck() {
   const info = await checkForUpdate({ current: app.getVersion(), fetchFn: net.fetch });
   lastUpdateInfo = info.ok ? info : null;
   if (downloadedFor && (!info.ok || info.latest !== downloadedFor)) { downloadedFile = null; downloadedFor = null; } // a newer release came out: download again
   setUpdateState({ lastCheck: { at: Date.now(), ok: !!info.ok, error: info.ok ? '' : String(info.error || '') } });
-  return updateView(info);
-});
+  return info;
+}
+ipcMain.handle('update:check', async () => updateView(await doUpdateCheck()));
 
 ipcMain.handle('update:download', async () => {
   if (!lastUpdateInfo?.available) return { ok: false, error: 'no-update' };

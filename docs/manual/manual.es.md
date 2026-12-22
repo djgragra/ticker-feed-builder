@@ -1,6 +1,6 @@
 # Manual de Ticker Feed Builder
 
-Ticker Feed Builder descarga feeds RSS a horas programadas y convierte cada uno en líneas de texto numeradas e imágenes JPG para tickers de TV y gráficos de emisión. Vive en la bandeja del sistema y funciona día y noche. Es una app de escritorio gratuita para Windows, macOS y Linux de OnAir Garage.
+Ticker Feed Builder descarga feeds RSS a horas programadas y convierte cada uno en líneas de texto numeradas e imágenes JPG para tickers de TV y gráficos de emisión. Vive en la bandeja del sistema y funciona día y noche. Cerrar la ventana con la X no cierra la app: un mensaje lo explica, con la casilla *No volver a mostrar este mensaje*; para salir del todo se usa *Salir* en el menú de la bandeja. Es una app de escritorio gratuita para Windows, macOS y Linux de OnAir Garage.
 
 ## Instalación y primer inicio
 
@@ -71,6 +71,8 @@ El **Panel** (tiene un botón propio sobre la lista de perfiles) muestra la fech
 En los ajustes, *Alertas* envía una notificación de escritorio, Telegram y/o correo (SMTP) cuando un feed falla N ejecuciones seguidas, cuando desaparece una carpeta de salida, y al volver a la normalidad. Telegram y correo admiten varios destinatarios; **el correo sale como un solo mensaje con todos en copia oculta (Bcc)** (el remitente no recibe copia salvo que también sea destinatario), y con un nombre de usuario la conexión debe estar cifrada. *Enviar prueba* comprueba cada canal. Cada alerta empieza por `[Ticker Feed Builder · nombre de la instalación]`.
 
 - **Alerta de feed parado**: una alerta cuando un feed responde pero no tiene noticias nuevas desde hace N horas (por perfil o por feed), y otra al volver a la normalidad.
+- **Feed de reserva** (por feed, *Opciones del feed → Feed de reserva*, opcional): la dirección de un segundo feed. Entra cuando el feed principal no responde, no se puede leer o no deja noticias tras los filtros, y también cuando está parado (las mismas noticias durante las horas que indica *Avisar si no hay noticias nuevas*, valor del feed o del perfil; 0 = nunca parado). En cuanto el principal funciona y se mueve otra vez, recupera su sitio. El feed muestra *feed de reserva en uso* y se envía enseguida una alerta por Telegram / correo, y otra cuando vuelve el principal. Si la reserva tampoco funciona, los archivos se quedan como están.
+- **Límite de edad** (por perfil, *Programación y opciones → Límite de edad*, desactivado por defecto): si un feed no se puede descargar durante N horas (contadas desde su última descarga correcta, también tras reiniciar), sus noticias antiguas dejan de mostrarse: los archivos contienen una sola noticia con el *texto de reserva* (y la imagen de relleno), o se vacían (archivos de texto vacíos, sin imágenes), como elijas. Una alerta por Telegram / correo; las noticias normales vuelven solas en cuanto el feed funciona. Es distinto de la alerta de feed parado (un feed que responde sin novedades). Los feeds combinados siguen mostrando las últimas noticias que tenían.
 - **Resumen diario** a las horas elegidas, por Telegram y/o correo.
 - Las contraseñas, los tokens y las credenciales de los feeds se quedan en el equipo, cifrados con el llavero del sistema cuando está disponible, y solo salen en una copia de seguridad que pides con la casilla *Incluir contraseñas y tokens*.
 
@@ -84,7 +86,7 @@ Los ajustes están en pestañas: General, Modo sin ventana, Alertas, Actualizaci
 
 ## Actualizaciones
 
-La app busca una versión nueva al iniciarse y luego cada 24 horas (se puede desactivar). Un aviso ofrece *Descargar e instalar*, *Recordármelo más tarde* (24 horas) y *Omitir esta versión*, con una barra de progreso y *Cancelar*. El archivo se comprueba con `SHA256SUMS.txt`. *Cerrar e instalar* se rechaza mientras un perfil está en ejecución, guarda antes una copia de seguridad de los ajustes (se conservan las últimas 3) y después inicia el instalador (Windows), abre la imagen de disco (macOS) o muestra el AppImage (Linux). Tras la actualización aparece una vez la ventana *Novedades*. No se instala nada sin un clic.
+La app busca una versión nueva al iniciarse y luego cada 6 horas (se puede desactivar). Un aviso ofrece *Descargar e instalar*, *Recordármelo más tarde* (24 horas) y *Omitir esta versión*, con una barra de progreso y *Cancelar*. El archivo se comprueba con `SHA256SUMS.txt`. *Cerrar e instalar* se rechaza mientras un perfil está en ejecución, guarda antes una copia de seguridad de los ajustes (se conservan las últimas 3) y después inicia el instalador (Windows), abre la imagen de disco (macOS) o muestra el AppImage (Linux). Tras la actualización aparece una vez la ventana *Novedades*. No se instala nada sin un clic.
 
 ## Modo sin ventana
 

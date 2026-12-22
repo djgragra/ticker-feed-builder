@@ -109,7 +109,7 @@ export function createAlerter({ getSettings, notifyDesktop = () => {}, log = () 
       return;
     }
     s.fails++;
-    const threshold = /^(dir|stale):/.test(key) ? 1 : getSettings().notifications.failThreshold; // a missing folder or a feed that went quiet is never transient noise
+    const threshold = /^(dir|stale|backup|age):/.test(key) ? 1 : getSettings().notifications.failThreshold; // a missing folder or a feed that went quiet is never transient noise
     if (!s.alerted && s.fails >= threshold) {
       s.alerted = true;
       send(downText(s.fails));

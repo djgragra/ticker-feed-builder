@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   },
   theme: 'dark', // 'dark' | 'light' | 'auto' (follow the system)
   installationName: '', // shown in the alerts as [Ticker Feed Builder · name]; empty = the computer name
-  closeHintShown: false,
+  closeHintHidden: false, // the user ticked "Don't show this message again" in the box shown when the window is closed
   lastSeenVersion: '', // the version whose "What's new" the user has already seen
   updateState: { skipVersion: '', remindUntil: 0, lastCheck: null }, // lastCheck: { at, ok, error }
   window: null // { x, y, width, height, maximized } remembered between starts
@@ -105,6 +105,7 @@ function sanitizeFeed(raw, ids, folders) {
     url: type === 'merge' ? '' : sanitizeUrl(r.url),
     sources: type === 'merge' ? [...new Set((Array.isArray(r.sources) ? r.sources : []).map(String))].slice(0, MAX_FEEDS) : [],
     maxItems: clamp(r.maxItems, 1, 100, 10),
+    fallbackUrl: type === 'merge' ? '' : sanitizeUrl(r.fallbackUrl), // backup feed: takes over when this feed fails or has been frozen for staleHours; '' = none
     intervalMin: clamp(r.intervalMin, 0, 1440, 0), // 0 = the profile's interval
     staleHours: clamp(r.staleHours, 0, 720, 0), // 0 = the profile's value; alert when no new stories for that long
     filters: sanitizeFilters(r.filters),
@@ -112,6 +113,14 @@ function sanitizeFeed(raw, ids, folders) {
     enabled: r.enabled !== false,
     insecureTls: !!r.insecureTls
   };
+}
+
+export const DEFAULT_RESERVE_TEXT = 'News temporarily unavailable';
+// Age limit of a profile (off by default): a feed that could not be updated for `hours` hours stops showing its old stories.
+export function sanitizeAgeLimit(raw) {
+  const r = isObj(raw) ? raw : {};
+  const text = String(r.text ?? DEFAULT_RESERVE_TEXT).replace(/[\r\n]+/g, ' ').trim().slice(0, 200);
+  return { enabled: !!r.enabled, hours: clamp(r.hours, 1, 720, 12), mode: r.mode === 'empty' ? 'empty' : 'text', text: text || DEFAULT_RESERVE_TEXT };
 }
 
 const DAYS_ALL = [0, 1, 2, 3, 4, 5, 6];
@@ -154,6 +163,7 @@ export function sanitizeProfile(raw, ids = new Set()) {
     intervalMin: clamp(r.intervalMin, 1, 1440, 5),
     staleHours: clamp(r.staleHours, 0, 720, 0), // 0 = off
     dedupeAcrossFeeds: !!r.dedupeAcrossFeeds, // a story already used by an earlier feed of the profile is left out of the later ones
+    ageLimit: sanitizeAgeLimit(r.ageLimit),
     verifyOutput: r.verifyOutput !== false, // read the files back after writing and check they agree
     plan: sanitizePlan(r.plan),
     schedule: sanitizeSchedule(r.schedule),
@@ -196,7 +206,7 @@ export function sanitizeSettings(s) {
   const raw = Array.isArray(em.recipients) ? em.recipients : String(em.recipients || '').split(/[\s,;]+/);
   const seen = new Set();
   em.recipients = raw.map((x) => String(x || '').trim()).filter((x) => EMAIL_RE.test(x) && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, 20);
-  out.closeHintShown = !!out.closeHintShown;
+  out.closeHintHidden = !!out.closeHintHidden;
   out.installationName = String(out.installationName || '').trim().slice(0, 60);
   out.lastSeenVersion = String(out.lastSeenVersion || '').slice(0, 40);
   const us = isObj(out.updateState) ? out.updateState : {};

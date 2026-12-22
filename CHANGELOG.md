@@ -1,5 +1,13 @@
 # Changelog
 
+## 26.12.3 — 2026-12-22
+
+- **Backup feed**, per feed (*Feed options → Backup feed*, optional): a second address that takes over when the main feed does not answer, cannot be read, has no story left after the filters, or is frozen (same stories for as many hours as *Alert if no new stories* says). The main feed gets its place back as soon as it works and moves again. Alerts on Telegram / email when the backup starts and when the main feed is back; the feed shows *backup feed in use*.
+- **Age limit**, per profile (*Schedule & options → Age limit*, **off by default**): a feed that could not be downloaded for N hours (from its last good download, also across restarts) no longer keeps old stories on air for ever. Its files get a single reserve text (with the placeholder image) or are emptied, with one alert; the normal stories come back by themselves when the feed works again.
+- **New-version notice**: the banner in the window and the Telegram / email notice now come from the same check (every 6 hours, made by the app itself), so they no longer arrive at different times. Before, the banner was checked only every 24 hours.
+- Settings → General: a switch to show the "still running in the tray" message again after ticking *Don't show this message again*.
+- The message shown when you close the window with the X (the app keeps running in the system tray) now has a **Don't show this message again** box. Until you tick it, the message appears at every close, so it also reaches people who had already seen the old system notice.
+
 ## 26.12.2 — 2026-12-22
 
 - Closing the window with the X now shows a message (once) saying that the app is still running in the system tray, how to open it again and how to quit it, as in the other OnAir Garage apps. Before it was a system notice that Windows often hides.

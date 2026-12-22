@@ -1,6 +1,6 @@
 # Manuale di Ticker Feed Builder
 
-Ticker Feed Builder scarica feed RSS a orari stabiliti e trasforma ognuno in righe di testo numerate e immagini JPG per ticker TV e grafiche di playout. Vive nella tray di sistema e gira giorno e notte. È un'app desktop gratuita per Windows, macOS e Linux di OnAir Garage.
+Ticker Feed Builder scarica feed RSS a orari stabiliti e trasforma ognuno in righe di testo numerate e immagini JPG per ticker TV e grafiche di playout. Vive nella tray di sistema e gira giorno e notte. Chiudere la finestra con la X non chiude l'app: un messaggio lo spiega, con la casella *Non mostrare più questo messaggio*; per uscire del tutto si usa *Esci* nel menu della tray. È un'app desktop gratuita per Windows, macOS e Linux di OnAir Garage.
 
 ## Installazione e primo avvio
 
@@ -71,6 +71,8 @@ La **Dashboard** (ha un pulsante tutto suo sopra l'elenco dei profili) mostra da
 Nelle impostazioni, *Avvisi* manda una notifica sul desktop, Telegram e/o email (SMTP) quando un feed fallisce N esecuzioni di fila, quando una cartella di output scompare, e al ritorno alla normalità. Telegram ed email accettano più destinatari; **l'email parte come un solo messaggio con tutti in Bcc** (il mittente non riceve copia a meno che sia anche destinatario), e con un nome utente la connessione deve essere cifrata. *Invia prova* controlla ogni canale. Ogni avviso inizia con `[Ticker Feed Builder · nome dell'installazione]`.
 
 - **Avviso di feed fermo**: un avviso quando un feed risponde ma non ha notizie nuove da N ore (per profilo o per feed), e di nuovo al ritorno alla normalità.
+- **Feed di riserva** (per feed, *Opzioni del feed → Feed di riserva*, facoltativo): l'indirizzo di un secondo feed. Subentra quando il feed principale non risponde, non si legge o non ha più notizie dopo i filtri, e anche quando è fermo (stesse notizie per tante ore quante indica *Avvisa se nessuna notizia nuova*, valore del feed o del profilo; 0 = mai fermo). Appena il principale funziona e si muove di nuovo, riprende il suo posto. Il feed mostra *in uso il feed di riserva*, e parte subito un avviso su Telegram / email, poi un altro al ritorno del principale. Se nemmeno la riserva funziona, i file restano come sono.
+- **Limite di età** (per profilo, *Programmazione e opzioni → Limite di età*, spento di default): se un feed non si scarica da N ore (contate dall'ultimo download riuscito, anche dopo un riavvio), le sue vecchie notizie non si mostrano più: i file contengono una sola notizia con il *testo di riserva* (e l'immagine segnaposto), oppure vengono svuotati (file di testo vuoti, nessuna immagine), come scegli. Un avviso su Telegram / email; le notizie normali tornano da sole appena il feed funziona di nuovo. È diverso dall'avviso di feed fermo (un feed che risponde ma senza novità). I feed uniti continuano a mostrare le ultime notizie che avevano.
 - **Riepilogo giornaliero** agli orari scelti, su Telegram e/o email.
 - Password, token e credenziali dei feed restano sul computer, cifrati con il portachiavi del sistema quando è disponibile, e ne escono solo in un backup che chiedi con la casella *Includi password e token*.
 
@@ -84,7 +86,7 @@ Le impostazioni sono in schede: Generali, Senza finestra, Avvisi, Aggiornamenti,
 
 ## Aggiornamenti
 
-L'app cerca una nuova versione all'avvio e poi ogni 24 ore (puoi disattivarlo). Un avviso offre *Scarica e installa*, *Ricordamelo dopo* (24 ore) e *Salta questa versione*, con una barra di avanzamento e *Annulla*. Il file viene controllato con `SHA256SUMS.txt`. *Chiudi e installa* viene rifiutato mentre un profilo è in esecuzione, salva prima una copia di sicurezza delle impostazioni (si tengono le ultime 3) e poi avvia l'installer (Windows), apre l'immagine disco (macOS) o mostra l'AppImage (Linux). Dopo l'aggiornamento compare una volta la finestra *Novità*. Niente viene installato senza un clic.
+L'app cerca una nuova versione all'avvio e poi ogni 6 ore (puoi disattivarlo). Un avviso offre *Scarica e installa*, *Ricordamelo dopo* (24 ore) e *Salta questa versione*, con una barra di avanzamento e *Annulla*. Il file viene controllato con `SHA256SUMS.txt`. *Chiudi e installa* viene rifiutato mentre un profilo è in esecuzione, salva prima una copia di sicurezza delle impostazioni (si tengono le ultime 3) e poi avvia l'installer (Windows), apre l'immagine disco (macOS) o mostra l'AppImage (Linux). Dopo l'aggiornamento compare una volta la finestra *Novità*. Niente viene installato senza un clic.
 
 ## Modalità senza finestra
 
