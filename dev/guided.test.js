@@ -81,7 +81,7 @@ test('backup: without the box no secret is in the file; with it they are plain',
   assert.equal(off.exportedAt, '2026-10-13T00:00:00.000Z');
   assert.deepEqual(off.emptiedSecrets, ['email.pass', 'telegram.botToken', 'feed:p1:f1']);
   assert.equal(backupFileName(Date.UTC(2026, 9, 13)), 'ticker-feed-builder-backup-2026-10-13.json');
-  for (const k of ['lastSeenVersion', 'updateState', 'window', 'closeHintShown']) assert.ok(!(k in off.settings), k); // what stays on this PC
+  for (const k of ['lastSeenVersion', 'updateState', 'window', 'closeHintHidden']) assert.ok(!(k in off.settings), k); // what stays on this PC
   assert.equal(off.profiles.length, 1);
   const on = buildExport(s, { includeSecrets: true });
   assert.equal(on.includesSecrets, true);

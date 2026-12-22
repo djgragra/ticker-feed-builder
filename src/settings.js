@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   },
   theme: 'dark', // 'dark' | 'light' | 'auto' (follow the system)
   installationName: '', // shown in the alerts as [Ticker Feed Builder · name]; empty = the computer name
-  closeHintShown: false,
+  closeHintHidden: false, // the user ticked "Don't show this message again" in the box shown when the window is closed
   lastSeenVersion: '', // the version whose "What's new" the user has already seen
   updateState: { skipVersion: '', remindUntil: 0, lastCheck: null }, // lastCheck: { at, ok, error }
   window: null // { x, y, width, height, maximized } remembered between starts
@@ -196,7 +196,7 @@ export function sanitizeSettings(s) {
   const raw = Array.isArray(em.recipients) ? em.recipients : String(em.recipients || '').split(/[\s,;]+/);
   const seen = new Set();
   em.recipients = raw.map((x) => String(x || '').trim()).filter((x) => EMAIL_RE.test(x) && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, 20);
-  out.closeHintShown = !!out.closeHintShown;
+  out.closeHintHidden = !!out.closeHintHidden;
   out.installationName = String(out.installationName || '').trim().slice(0, 60);
   out.lastSeenVersion = String(out.lastSeenVersion || '').slice(0, 40);
   const us = isObj(out.updateState) ? out.updateState : {};

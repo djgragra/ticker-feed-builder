@@ -147,10 +147,13 @@ function createWindow({ show = true } = {}) {
     e.preventDefault();
     rememberWindow();
     mainWindow.hide();
-    if (!settings().closeHintShown) {
-      store.update({ closeHintShown: true });
-      // a dialog, as in the other OnAir Garage apps (COMMON-FEATURES 5.5): a system notice is often hidden by Windows
-      dialog.showMessageBox({ type: 'info', title: 'Ticker Feed Builder', message: msg(settings().language, 'closeHint'), detail: msg(settings().language, 'closeHintDetail'), buttons: ['OK'] }).catch(() => {});
+    if (!settings().closeHintHidden) {
+      // a dialog, as in the other OnAir Garage apps (COMMON-FEATURES 5.5): a system notice is often hidden by Windows.
+      // Shown at every close until the user ticks "Don't show this message again".
+      const lang = settings().language;
+      dialog.showMessageBox({ type: 'info', title: 'Ticker Feed Builder', message: msg(lang, 'closeHint'), detail: msg(lang, 'closeHintDetail'), buttons: ['OK'], checkboxLabel: msg(lang, 'closeHintDontShow'), checkboxChecked: false })
+        .then((r) => { if (r.checkboxChecked) store.update({ closeHintHidden: true }); })
+        .catch(() => {});
     }
   });
   mainWindow.on('closed', () => { mainWindow = null; });

@@ -1,6 +1,6 @@
 # Manuale di Ticker Feed Builder
 
-Ticker Feed Builder scarica feed RSS a orari stabiliti e trasforma ognuno in righe di testo numerate e immagini JPG per ticker TV e grafiche di playout. Vive nella tray di sistema e gira giorno e notte. È un'app desktop gratuita per Windows, macOS e Linux di OnAir Garage.
+Ticker Feed Builder scarica feed RSS a orari stabiliti e trasforma ognuno in righe di testo numerate e immagini JPG per ticker TV e grafiche di playout. Vive nella tray di sistema e gira giorno e notte. Chiudere la finestra con la X non chiude l'app: un messaggio lo spiega, con la casella *Non mostrare più questo messaggio*; per uscire del tutto si usa *Esci* nel menu della tray. È un'app desktop gratuita per Windows, macOS e Linux di OnAir Garage.
 
 ## Installazione e primo avvio
 

@@ -535,3 +535,17 @@ test('fixed times: every enabled feed is checked (own intervals ignored); last c
   assert.ok(rt2.engine.lastCheckAt(prof.id) > 0);
   rt2.dispose();
 });
+
+test('close message: shown until "Don\'t show again" is ticked; the choice survives sanitizing; the box text exists in 3 languages', async () => {
+  const { sanitizeSettings, DEFAULT_SETTINGS } = await import('../src/settings.js');
+  const { msg } = await import('../src/messages.js');
+  assert.equal(sanitizeSettings({}).closeHintHidden, false);
+  assert.equal(sanitizeSettings({ closeHintHidden: true }).closeHintHidden, true);
+  assert.equal(sanitizeSettings({ closeHintHidden: 'x' }).closeHintHidden, true);
+  assert.equal(DEFAULT_SETTINGS.closeHintHidden, false);
+  assert.equal(sanitizeSettings({ closeHintShown: true }).closeHintHidden, false); // the old flag does not hide the message
+  for (const l of ['en', 'it', 'es']) {
+    assert.ok(msg(l, 'closeHintDontShow') && msg(l, 'closeHintDontShow') !== 'closeHintDontShow', l);
+    assert.ok(!/once|una sola volta|solo una vez/i.test(msg(l, 'closeHintDetail')), `${l}: the text must not say "once" any more`);
+  }
+});

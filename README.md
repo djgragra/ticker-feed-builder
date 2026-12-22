@@ -14,7 +14,7 @@ _Screenshots use invented demo feeds, taken from the real app (version 26.10.9, 
 
 ## What it does
 
-It replaces the `rss_ticker_downloader.py` scripts that fed NeMedia Morpheus from Windows Task Scheduler. The app lives in the tray, runs 24/7 and, for every feed of every profile, writes:
+It replaces the `rss_ticker_downloader.py` scripts that fed NeMedia Morpheus from Windows Task Scheduler. The app lives in the tray (closing the window with the X keeps it running and shows a message, with a *Don't show this message again* box), runs 24/7 and, for every feed of every profile, writes:
 
 | File | Content |
 |---|---|

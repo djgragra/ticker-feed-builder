@@ -9,7 +9,7 @@ export const BACKUP_APP = 'ticker-feed-builder';
 export const BACKUP_VERSION = 1;
 export const MAX_BACKUP_BYTES = 2_000_000;
 // kept on this PC, not part of the file: what the user was told once, the update memory, the window
-const RUNTIME_KEYS = ['closeHintShown', 'lastSeenVersion', 'updateState', 'window'];
+const RUNTIME_KEYS = ['closeHintHidden', 'lastSeenVersion', 'updateState', 'window'];
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const dateStamp = (ms) => new Date(ms).toISOString().slice(0, 10);

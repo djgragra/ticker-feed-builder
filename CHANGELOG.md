@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (26.12.3)
+
+- The message shown when you close the window with the X (the app keeps running in the system tray) now has a **Don't show this message again** box. Until you tick it, the message appears at every close, so it also reaches people who had already seen the old system notice.
+
 ## 26.12.2 — 2026-12-22
 
 - Closing the window with the X now shows a message (once) saying that the app is still running in the system tray, how to open it again and how to quit it, as in the other OnAir Garage apps. Before it was a system notice that Windows often hides.
