@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (26.12.3)
+## 26.12.3 — 2026-12-22
 
 - **Backup feed**, per feed (*Feed options → Backup feed*, optional): a second address that takes over when the main feed does not answer, cannot be read, has no story left after the filters, or is frozen (same stories for as many hours as *Alert if no new stories* says). The main feed gets its place back as soon as it works and moves again. Alerts on Telegram / email when the backup starts and when the main feed is back; the feed shows *backup feed in use*.
 - **Age limit**, per profile (*Schedule & options → Age limit*, **off by default**): a feed that could not be downloaded for N hours (from its last good download, also across restarts) no longer keeps old stories on air for ever. Its files get a single reserve text (with the placeholder image) or are emptied, with one alert; the normal stories come back by themselves when the feed works again.
