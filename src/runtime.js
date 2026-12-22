@@ -130,6 +130,20 @@ export function createRuntime({ getSettings, log = () => {}, notifyDesktop = () 
           downText: (n) => msg(lang, 'down', profile.name, f.folder, n, r.error || '?'),
           upText: () => msg(lang, 'up', profile.name, f.folder)
         });
+        if (f.type === 'merge') continue;
+        // the backup feed is in use / the age limit has replaced the files: said at once, and again when it is over
+        if (f.fallbackUrl) {
+          alerter.check(`backup:${f.id}`, r.source !== 'backup', {
+            downText: () => msg(lang, 'backup', profile.name, f.folder),
+            upText: () => msg(lang, 'backupUp', profile.name, f.folder)
+          });
+        }
+        if (profile.ageLimit?.enabled || r.reserve) {
+          alerter.check(`age:${f.id}`, !r.reserve, {
+            downText: () => msg(lang, 'reserve', profile.name, f.folder, profile.ageLimit.hours, r.reserve),
+            upText: () => msg(lang, 'reserveUp', profile.name, f.folder)
+          });
+        }
       }
     }
     // a feed that answers but has had nothing new for too long (a ticker that looks fine but is frozen)

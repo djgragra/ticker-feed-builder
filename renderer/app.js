@@ -339,7 +339,7 @@ function feedsTab(p, change) {
         h('button', { class: 'btn small icon-btn danger', title: t('f.remove'), 'aria-label': t('f.remove'), onclick: () => { p.feeds = p.feeds.filter((x) => x.id !== f.id); for (const m of p.feeds) m.sources = (m.sources || []).filter((sid) => sid !== f.id); change(); renderMain(); } }, icon('x'))))
     );
   });
-  const addFeed = (type) => { p.feeds.push({ id: crypto.randomUUID(), type, folder: type === 'merge' ? 'Latest' : `Feed${p.feeds.length + 1}`, url: '', sources: type === 'merge' ? p.feeds.filter((x) => x.type === 'feed').map((x) => x.id) : [], maxItems: type === 'merge' ? 15 : 10, intervalMin: 0, staleHours: 0, filters: { include: [], exclude: [], scope: 'both', sort: 'feed', dedupe: false, maxAgeHours: 0, undated: 'keep' }, transform: { replace: [], case: 'none', prefix: '', suffix: '', maxTitleChars: 0, maxDescChars: 0 }, enabled: true, insecureTls: false }); change(); renderMain(); };
+  const addFeed = (type) => { p.feeds.push({ id: crypto.randomUUID(), type, folder: type === 'merge' ? 'Latest' : `Feed${p.feeds.length + 1}`, url: '', fallbackUrl: '', sources: type === 'merge' ? p.feeds.filter((x) => x.type === 'feed').map((x) => x.id) : [], maxItems: type === 'merge' ? 15 : 10, intervalMin: 0, staleHours: 0, filters: { include: [], exclude: [], scope: 'both', sort: 'feed', dedupe: false, maxAgeHours: 0, undated: 'keep' }, transform: { replace: [], case: 'none', prefix: '', suffix: '', maxTitleChars: 0, maxDescChars: 0 }, enabled: true, insecureTls: false }); change(); renderMain(); };
   return h('div', {},
     p.feeds.length
       ? h('table', { class: 'feeds' },
@@ -405,6 +405,11 @@ function openFeedDialog(p, f, change) {
     h('p', { class: 'hint', text: t('fo.trOrder') })));
   rowsDom.push(h('div', { class: 'sec' }, h('h3', { text: t('o.checks') }),
     h('div', { class: 'check' }, h('span', { text: t('fo.stale') }), h('input', { type: 'number', min: 0, max: 720, value: f.staleHours || '', placeholder: String(p.staleHours), onchange: (e) => { f.staleHours = Number(e.target.value) || 0; change(); } }), h('span', { class: 'hint', text: t('fo.staleHint') }))));
+  if (!merge) {
+    rowsDom.push(h('div', { class: 'sec' }, h('h3', { text: t('fo.backup') }),
+      h('input', { type: 'url', value: f.fallbackUrl || '', spellcheck: false, placeholder: 'https://…', 'aria-label': t('fo.backup'), onchange: (e) => { f.fallbackUrl = e.target.value.trim(); change(); } }),
+      h('p', { class: 'hint', text: t('fo.backupHint') })));
+  }
   $('#feedBody').replaceChildren(...rowsDom);
   const dlg = $('#dlgFeed');
   dlg.onclose = () => { dlg.onclose = null; renderMain(); };
@@ -461,7 +466,15 @@ function optionsTab(p, change) {
       h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: p.verifyOutput, onchange: (e) => { p.verifyOutput = e.target.checked; change(); } }), h('span', { text: t('o.verify') })),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: p.dedupeAcrossFeeds, onchange: (e) => { p.dedupeAcrossFeeds = e.target.checked; change(); } }), h('span', { text: t('o.dedupeAcross') })),
       h('div', { class: 'check' }, h('span', { text: t('o.stale') }), h('input', { type: 'number', min: 0, max: 720, value: p.staleHours, onchange: (e) => { p.staleHours = Number(e.target.value) || 0; change(); } }), h('span', { text: t('o.hours') })),
-      h('p', { class: 'hint', text: t('o.staleHint') })));
+      h('p', { class: 'hint', text: t('o.staleHint') })),
+    h('div', { class: 'sec' }, h('h3', { text: t('o.age') }),
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: p.ageLimit.enabled, onchange: (e) => { p.ageLimit.enabled = e.target.checked; change(); renderMain(); } }), h('span', { text: t('o.ageOn') })),
+      p.ageLimit.enabled ? h('div', { class: 'form' },
+        h('label', { text: t('o.ageHours') }), h('input', { type: 'number', min: 1, max: 720, class: 'num', value: p.ageLimit.hours, onchange: (e) => { p.ageLimit.hours = Math.min(720, Math.max(1, Number(e.target.value) || 12)); e.target.value = p.ageLimit.hours; change(); } }),
+        h('label', { text: t('o.ageMode') }), h('select', { onchange: (e) => { p.ageLimit.mode = e.target.value; change(); renderMain(); } }, ...[['text', 'o.ageText'], ['empty', 'o.ageEmpty']].map(([v, k]) => h('option', { value: v, text: t(k), selected: p.ageLimit.mode === v }))),
+        p.ageLimit.mode === 'text' ? h('label', { text: t('o.ageReserve') }) : null,
+        p.ageLimit.mode === 'text' ? h('input', { type: 'text', value: p.ageLimit.text, maxlength: 200, onchange: (e) => { p.ageLimit.text = e.target.value.trim() || 'News temporarily unavailable'; e.target.value = p.ageLimit.text; change(); } }) : null) : null,
+      h('p', { class: 'hint', text: t('o.ageHint') })));
 }
 
 // ---- format tab ---------------------------------------------------------------------------------
@@ -531,10 +544,10 @@ const staleOf = (p, f, r) => { const hrs = (f && f.staleHours) || (p && p.staleH
 
 function feedStatusNodes(r, feed, p) {
   if (!r) return [h('span', { class: 'pill off', text: feed && feed.type !== 'merge' && !feed.url ? t('f.noUrl') : t('f.never') })];
-  if (!r.ok) return [h('span', { class: 'pill bad' }, icon('alert', 13), h('span', { class: 'bad-text', text: r.error })), ' ', h('span', { class: 'time', text: fmtDateTime(r.at) })];
+  if (!r.ok) return [h('span', { class: 'pill bad' }, icon('alert', 13), h('span', { class: 'bad-text', text: r.error })), ' ', h('span', { class: 'time', text: fmtDateTime(r.at) }), ...(r.reserve ? [h('div', {}, h('span', { class: 'badge bad', text: t(r.reserve === 'empty' ? 'f.reserveEmpty' : 'f.reserveText') }))] : [])];
   const text = (r.unchanged ? t('f.unchanged', { items: r.items }) : t('f.stat', { items: r.items, img: r.imagesOriginal, ph: r.placeholders })) + (r.filteredOut ? ` · ${t('f.leftOut', { n: r.filteredOut })}` : '');
   const quiet = staleOf(p, feed, r);
-  return [h('span', { class: 'pill ' + (quiet ? 'warn' : 'ok') }, icon(quiet ? 'clock' : 'check', 13), text), ' ', h('span', { class: 'time', text: fmtDateTime(r.at) }), ...(quiet ? [h('div', {}, h('span', { class: 'badge bad', text: t('f.staleBadge', { h: quiet }) }))] : [])];
+  return [h('span', { class: 'pill ' + (quiet ? 'warn' : 'ok') }, icon(quiet ? 'clock' : 'check', 13), text), ' ', h('span', { class: 'time', text: fmtDateTime(r.at) }), ...(quiet ? [h('div', {}, h('span', { class: 'badge bad', text: t('f.staleBadge', { h: quiet }) }))] : []), ...(r.source === 'backup' ? [h('div', {}, h('span', { class: 'badge bad', text: t('f.backupBadge') }))] : [])];
 }
 
 function refreshDynamic() {
@@ -788,6 +801,7 @@ function renderSettings() {
     ['general', () => [
       h('div', { class: 'sec' }, h('h3', { text: t('s.general') }),
         gen('startOnBoot', 's.startOnBoot'), gen('startMinimized', 's.startMinimized'), gen('runOnLaunch', 's.runOnLaunch'), gen('staggerProfiles', 's.stagger'), h('p', { class: 'hint', text: t('s.staggerHint') }), gen('keepAwake', 's.keepAwake'), gen('rememberState', 's.remember'),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !state.settings.closeHintHidden, onchange: async (e) => { await patchSettings({ closeHintHidden: !e.target.checked }); } }), h('span', { text: t('s.closeHint') })),
         h('label', { class: 'field' }, h('span', { text: t('s.instName') }), instInput), h('p', { class: 'hint', text: t('s.instHint', { name: state.info.computerName || '' }) }),
         h('div', { class: 'check' }, h('span', { text: t('s.logDays') }), h('input', { type: 'number', min: 1, max: 365, value: g.logRetentionDays, onchange: (e) => patchSettings({ general: { logRetentionDays: Number(e.target.value) } }) }), h('span', { text: t('s.days') })))]],
     ['headless', () => [
@@ -1109,7 +1123,7 @@ $('#newCreate').onclick = async () => {
   });
   showWhatsNew();
   if (state.settings.general.checkUpdates) {
-    setTimeout(() => checkUpdate(false), 15_000); // 15 s after the start, then every 24 hours
-    setInterval(() => state.settings.general.checkUpdates && checkUpdate(false), 24 * 3600_000);
+    setTimeout(() => checkUpdate(false), 15_000); // 15 s after the start; from then on the main process checks every 6 hours and pushes the answer
+    api.update.onView((view) => state.settings.general.checkUpdates && applyUpdateView(view));
   }
 })();

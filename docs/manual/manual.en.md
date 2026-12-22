@@ -71,6 +71,8 @@ The **Dashboard** (its own button above the profile list) shows the date and tim
 In the settings, *Alerts* sends a desktop notification, Telegram and/or email (SMTP) when a feed fails N runs in a row, when an output folder disappears, and on recovery. Telegram and email take several recipients; **the email goes out as one message with everybody in Bcc** (the sender gets no copy unless it is also a recipient), and with a user name the connection must be encrypted. *Send test* checks each channel. Every alert starts with `[Ticker Feed Builder · name of the installation]`.
 
 - **Frozen-feed alert**: an alert when a feed answers but has had no new stories for N hours (per profile or per feed), and again on recovery.
+- **Backup feed** (per feed, *Feed options → Backup feed*, optional): the address of a second feed. It takes over when the main feed does not answer, cannot be read or has no story left after the filters, and also when the main feed is frozen (same stories for as many hours as *Alert if no new stories* says, the feed's own value or the profile's; 0 = never frozen). As soon as the main feed works and moves again it gets its place back. The feed shows *backup feed in use*, and an alert is sent at once on Telegram / email, and again when the main feed is back. If the backup does not work either, the files stay as they are.
+- **Age limit** (per profile, *Schedule & options → Age limit*, off by default): if a feed could not be downloaded for N hours (counted from its last good download, also across restarts), its old stories are no longer shown: the files hold a single *reserve text* (with the placeholder image), or are emptied (empty text files, no images), as you choose. One alert on Telegram / email; the normal stories come back by themselves as soon as the feed works again. It is different from the frozen-feed alert (a feed that answers with nothing new). Merged feeds keep showing the last stories they had.
 - **Daily summary** at chosen times, on Telegram and/or email.
 - Passwords, tokens and feed credentials stay on the computer, encrypted with the system keystore when it is available, and leave it only in a backup you ask for with the box *Include passwords and tokens*.
 
@@ -84,7 +86,7 @@ Settings are in tabs: General, Headless mode, Alerts, Updates, Backup and Help &
 
 ## Updates
 
-The app looks for a new version at start and then every 24 hours (you can switch it off). A banner offers *Download and install*, *Remind me later* (24 hours) and *Skip this version*, with a progress bar and *Cancel*. The file is checked against `SHA256SUMS.txt`. *Close and install* is refused while a profile is running, saves a safety copy of the settings first (the last 3 are kept) and then starts the installer (Windows), opens the disk image (macOS) or shows the AppImage (Linux). After the update a *What's new* window appears once. Nothing installs without a click.
+The app looks for a new version at start and then every 6 hours (you can switch it off). A banner offers *Download and install*, *Remind me later* (24 hours) and *Skip this version*, with a progress bar and *Cancel*. The file is checked against `SHA256SUMS.txt`. *Close and install* is refused while a profile is running, saves a safety copy of the settings first (the last 3 are kept) and then starts the installer (Windows), opens the disk image (macOS) or shows the AppImage (Linux). After the update a *What's new* window appears once. Nothing installs without a click.
 
 ## Headless mode
 
